@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Registro Abbonamenti</title>
+<meta name="theme-color" content="#1C2333">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Abbonamenti">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1C2333; --ink-soft:#5A6275; --muted:#8A90A0;
+    --paper:#F2F3EF; --card:#FFFFFF; --line:#E1E3DC;
+    --green:#2F7A4F; --green-bg:#E6F2EA;
+    --amber:#A86A12; --amber-bg:#FBF0DC;
+    --red:#B3372F; --red-bg:#F9E3E1;
+    --gray-bg:#ECEDEA;
+    --gift:#1F7A4A; --gift-bg:#DDF3E4;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{background:var(--paper);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.4;}
+  button,input,select,textarea{font:inherit;color:inherit;}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 16px calc(150px + env(safe-area-inset-bottom));}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:env(safe-area-inset-top);margin-bottom:14px;}
+  header.top h1{font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-0.01em;}
+  .icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;}
+
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(255,255,255,0.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
+  .bottom-nav .tab{flex:1;border:none;background:none;padding:8px 0 10px;font-size:0.75rem;font-weight:600;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;}
+  .bottom-nav .tab .ic{font-size:1.2rem;line-height:1.2;filter:grayscale(1);opacity:0.6;}
+  .bottom-nav .tab.active{color:var(--ink);} .bottom-nav .tab.active .ic{filter:none;opacity:1;}
+  .fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:none;background:var(--ink);color:#fff;font-size:1.7rem;box-shadow:0 6px 18px rgba(28,35,51,0.3);cursor:pointer;z-index:31;}
+  .sticky{position:sticky;top:0;z-index:20;background:var(--paper);padding:6px 0 2px;margin:0 -16px;padding-left:16px;padding-right:16px;}
+  .sticky .search{width:100%;margin-bottom:8px;}
+  .view{display:none;} .view.active{display:block;}
+
+  .btn{border:none;border-radius:11px;padding:11px 16px;font-weight:600;cursor:pointer;font-size:0.95rem;}
+  .btn-primary{background:var(--ink);color:#fff;}
+  .btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);}
+  .btn-danger{background:var(--card);border:1px solid #E7C3BF;color:var(--red);}
+  .btn-gift{background:var(--gift);color:#fff;}
+  .btn-sm{padding:7px 12px;font-size:0.85rem;border-radius:9px;}
+  .btn-block{width:100%;}
+
+  .toolbar{display:flex;gap:8px;margin-bottom:10px;}
+  .search{flex:1;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card);outline:none;}
+  .search:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink-soft);}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none;}
+  .chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:100px;font-size:0.84rem;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .chip .n{opacity:0.7;margin-left:4px;font-weight:500;}
+
+  .list{display:flex;flex-direction:column;gap:8px;}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;min-height:64px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .row-main{flex:1;min-width:0;}
+  .row-name{font-weight:650;font-weight:600;font-size:1rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .row-sub{font-size:0.84rem;color:var(--ink-soft);margin-top:2px;}
+  .row-right{display:flex;align-items:center;gap:8px;}
+  .badge{font-size:0.74rem;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap;}
+  .b-ok{background:var(--green-bg);color:var(--green);}
+  .b-warn{background:var(--amber-bg);color:var(--amber);}
+  .b-bad{background:var(--red-bg);color:var(--red);}
+  .b-none{background:var(--gray-bg);color:var(--ink-soft);}
+  .gift-chip{background:var(--gift-bg);color:var(--gift);font-size:0.74rem;font-weight:700;padding:2px 8px;border-radius:100px;}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:0.92rem;}
+
+  /* Conti */
+  .period{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;}
+  .kpi .l{font-size:0.75rem;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:0.03em;}
+  .kpi .v{font-size:1.25rem;font-weight:700;margin-top:4px;}
+  .kpi .v.pos{color:var(--green);} .kpi .v.neg{color:var(--red);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:10px;}
+  .card h3{margin:0 0 10px;font-size:0.95rem;font-weight:700;}
+  .card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .card-head h3{margin:0;}
+  .line-item{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:0.9rem;}
+  .line-item:first-of-type{border-top:none;}
+  .line-item .s{color:var(--ink-soft);font-size:0.82rem;}
+  table.months{width:100%;border-collapse:collapse;font-size:0.86rem;}
+  table.months th{text-align:right;font-weight:600;color:var(--ink-soft);font-size:0.75rem;padding:6px 4px;border-bottom:1px solid var(--line);}
+  table.months th:first-child,table.months td:first-child{text-align:left;}
+  table.months td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);}
+  table.months tr:last-child td{border-bottom:none;}
+  .pos{color:var(--green);} .neg{color:var(--red);}
+  .stat-row{display:flex;justify-content:space-between;padding:6px 0;font-size:0.92rem;}
+  .stat-row b{font-weight:700;}
+
+  /* Fogli */
+  #backdrop{position:fixed;inset:0;background:rgba(20,24,35,0.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;}
+  #backdrop.on{opacity:1;pointer-events:auto;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;z-index:50;max-width:720px;margin:0 auto;}
+  .sheet.open{transform:translateY(0);}
+  .handle{width:40px;height:5px;background:#CDD0C7;border-radius:3px;margin:0 auto 12px;}
+  .sheet h2{font-size:1.15rem;margin:0 0 4px;}
+  .sheet .sub{color:var(--ink-soft);font-size:0.86rem;margin-bottom:14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:0.8rem;font-weight:600;color:var(--ink-soft);margin-bottom:5px;}
+  .field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);outline:none;}
+  .field textarea{min-height:70px;resize:vertical;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .hint{font-size:0.84rem;color:var(--ink-soft);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;}
+  .hint.warn{border-color:#E9C98F;background:var(--amber-bg);color:var(--amber);}
+  .actions{display:flex;gap:8px;margin-top:6px;}
+  .actions .btn{flex:1;}
+  .gift-box{background:var(--gift-bg);border:2px solid var(--gift);border-radius:12px;padding:12px;margin-bottom:12px;color:var(--gift);}
+  .gift-box .t{font-weight:700;font-size:1rem;}
+  .gift-box .s{font-size:0.85rem;margin-top:2px;}
+  .gift-box label{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:0.9rem;color:var(--gift);}
+  .gift-box input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--gift);background:#fff;}
+  .gift-done{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:0.88rem;color:var(--ink-soft);}
+  .gift-done b{color:var(--gift);}
+
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  .info > div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+  .info .l{font-size:0.74rem;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:0.03em;}
+  .info .v{font-weight:600;margin-top:3px;font-size:0.93rem;}
+  .info .full{grid-column:1/-1;}
+  .contact{display:flex;gap:8px;margin-bottom:12px;}
+  .contact a{flex:1;text-align:center;text-decoration:none;}
+  .pay{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .pay .m{flex:1;min-width:0;}
+  .pay .a{font-weight:700;}
+  .pay .s{font-size:0.8rem;color:var(--ink-soft);}
+  .pay button{border:none;background:none;cursor:pointer;font-size:1rem;padding:4px 6px;color:var(--ink-soft);}
+  .section-title{font-weight:700;font-size:0.9rem;margin:16px 0 8px;}
+  .link{color:var(--ink);text-decoration:underline;cursor:pointer;}
+
+  #dialog{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:80;background:rgba(20,24,35,0.5);padding:20px;}
+  #dialog.on{display:flex;}
+  #dialog .box{background:var(--card);border-radius:16px;padding:18px;max-width:380px;width:100%;}
+  #dialog .msg{white-space:pre-wrap;margin-bottom:16px;font-size:0.95rem;}
+  #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:0.9rem;opacity:0;transition:all .2s;z-index:90;pointer-events:none;}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  @media (max-width:400px){ .kpi .v{font-size:1.05rem;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="app-title">Registro Abbonamenti</h1>
+    <button class="icon-btn" id="btn-impostazioni" title="Impostazioni">⚙︎</button>
+  </header>
+
+
+  <!-- CLIENTI -->
+  <section class="view active" id="view-clienti">
+    <div class="sticky">
+      <input class="search" id="cerca" type="search" placeholder="🔍 Cerca per nome o telefono" autocomplete="off">
+      <div class="chips" id="filtri"></div>
+    </div>
+    <div class="list" id="lista"></div>
+  </section>
+
+  <!-- CONTI -->
+  <section class="view" id="view-conti">
+    <div class="period" id="periodi"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Incassato</div><div class="v" id="k-incassato">–</div></div>
+      <div class="kpi"><div class="l">Speso</div><div class="v" id="k-speso">–</div></div>
+      <div class="kpi"><div class="l">Guadagno</div><div class="v" id="k-guadagno">–</div></div>
+    </div>
+    <div class="card" id="card-situazione"></div>
+    <div class="card">
+      <h3>Mese per mese</h3>
+      <div id="tabella-mesi"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>Spese</h3><button class="btn btn-primary btn-sm" id="btn-nuova-spesa">+ Spesa</button></div>
+      <div id="lista-spese"></div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="btn-nuovo" aria-label="Nuovo cliente">＋</button>
+<nav class="bottom-nav">
+  <button class="tab active" data-view="clienti"><span class="ic">👥</span>Clienti</button>
+  <button class="tab" data-view="conti"><span class="ic">€</span>Conti</button>
+</nav>
+<div id="backdrop"></div>
+
+<!-- Scheda cliente -->
+<div class="sheet" id="sh-scheda"><div class="handle"></div><div id="scheda-body"></div></div>
+
+<!-- Form cliente -->
+<div class="sheet" id="sh-cliente">
+  <div class="handle"></div>
+  <h2 id="cl-titolo">Nuovo cliente</h2>
+  <div class="sub" id="cl-sub">Solo il nome è obbligatorio.</div>
+  <div class="field"><label>Nome</label><input id="cl-nome" type="text" autocomplete="off"></div>
+  <div class="field"><label>Telefono</label><input id="cl-tel" type="tel" autocomplete="off" placeholder="Es. 333 1234567"></div>
+  <div class="field">
+    <label>Portato da</label>
+    <input id="cl-portato-cerca" type="search" autocomplete="off" placeholder="🔍 Cerca per nome..." style="margin-bottom:6px;">
+    <select id="cl-portato"></select>
+  </div>
+  <div class="field"><label>Note</label><textarea id="cl-note" placeholder="Es. 2 connessioni, paga in contanti..."></textarea></div>
+  <div id="cl-primo-wrap">
+    <div class="section-title">Primo pagamento</div>
+    <div class="grid2">
+      <div class="field"><label>Data</label><input id="cl-data" type="date"></div>
+      <div class="field"><label>Mesi</label><input id="cl-mesi" type="number" inputmode="numeric" min="0" step="1" value="3"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Importo (€)</label><input id="cl-importo" type="number" inputmode="decimal" min="0" step="0.5" placeholder="0"></div>
+      <div class="field"><label>Crediti usati</label><input id="cl-crediti" type="number" inputmode="decimal" min="0" step="0.5"></div>
+    </div>
+    <div class="hint" id="cl-hint"></div>
+  </div>
+  <div class="actions">
+    <button class="btn btn-ghost" data-chiudi>Annulla</button>
+    <button class="btn btn-primary" id="cl-salva">Salva</button>
+  </div>
+</div>
+
+<!-- Form pagamento / rinnovo -->
+<div class="sheet" id="sh-pag">
+  <div class="handle"></div>
+  <h2 id="pg-titolo">Rinnova</h2>
+  <div class="sub" id="pg-sub"></div>
+  <div id="pg-regalo"></div>
+  <div class="grid2">
+    <div class="field"><label>Mesi pagati</label><input id="pg-mesi" type="number" inputmode="numeric" min="0" step="1"></div>
+    <div class="field"><label>Importo (€)</label><input id="pg-importo" type="number" inputmode="decimal" min="0" step="0.5"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>Data pagamento</label><input id="pg-data" type="date"></div>
+    <div class="field"><label>Il periodo parte dal</label><input id="pg-inizio" type="date"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>Crediti usati</label><input id="pg-crediti" type="number" inputmode="decimal" min="0" step="0.5"></div>
+    <div class="field"><label>Nota (facoltativa)</label><input id="pg-nota" type="text" placeholder="Es. omaggio"></div>
+  </div>
+  <div class="hint" id="pg-hint"></div>
+  <div class="actions">
+    <button class="btn btn-ghost" data-chiudi>Annulla</button>
+    <button class="btn btn-primary" id="pg-salva">Conferma</button>
+  </div>
+</div>
+
+<!-- Form spesa -->
+<div class="sheet" id="sh-spesa">
+  <div class="handle"></div>
+  <h2 id="sp-titolo">Nuova spesa</h2>
+  <div class="sub">Acquisti di crediti o qualsiasi altra uscita.</div>
+  <div class="field"><label>Descrizione</label><input id="sp-desc" type="text" placeholder="Es. Acquisto crediti"></div>
+  <div class="grid2">
+    <div class="field"><label>Data</label><input id="sp-data" type="date"></div>
+    <div class="field"><label>Importo (€)</label><input id="sp-importo" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  </div>
+  <div class="field"><label>Crediti acquistati (se è un acquisto di crediti)</label><input id="sp-crediti" type="number" inputmode="decimal" min="0" step="1" placeholder="0"></div>
+  <div class="actions">
+    <button class="btn btn-ghost" data-chiudi>Annulla</button>
+    <button class="btn btn-primary" id="sp-salva">Salva</button>
+  </div>
+  <button class="btn btn-danger btn-block" id="sp-elimina" style="margin-top:10px;display:none;">Elimina spesa</button>
+</div>
+
+<!-- Impostazioni -->
+<div class="sheet" id="sh-imp">
+  <div class="handle"></div>
+  <h2>Impostazioni</h2>
+  <div class="sub">I dati restano solo su questo dispositivo: fai un backup ogni tanto.</div>
+  <div class="field"><label>Nome in alto</label><input id="im-nome" type="text"></div>
+  <div class="field"><label>Avvisa "in scadenza" quanti giorni prima</label><input id="im-preavviso" type="number" min="1" step="1"></div>
+  <div class="section-title">Crediti proposti per durata</div>
+  <div class="sub" style="margin-top:-4px;">Si propongono in automatico al rinnovo e restano modificabili. Le altre durate sono calcolate in proporzione.</div>
+  <div class="grid2">
+    <div class="field"><label>1 mese</label><input id="im-c1" type="number" min="0" step="0.5"></div>
+    <div class="field"><label>3 mesi</label><input id="im-c3" type="number" min="0" step="0.5"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label>6 mesi</label><input id="im-c6" type="number" min="0" step="0.5"></div>
+    <div class="field"><label>12 mesi</label><input id="im-c12" type="number" min="0" step="0.5"></div>
+  </div>
+  <div class="hint">Premio referral: ogni cliente portato = <b>1 mese gratis</b> a chi l'ha portato.</div>
+  <div class="actions">
+    <button class="btn btn-ghost" data-chiudi>Annulla</button>
+    <button class="btn btn-primary" id="im-salva">Salva</button>
+  </div>
+  <div class="section-title">Backup</div>
+  <div class="actions">
+    <button class="btn btn-ghost" id="btn-esporta">⬇︎ Esporta backup</button>
+    <button class="btn btn-ghost" id="btn-importa">⬆︎ Importa backup</button>
+  </div>
+  <input type="file" id="file-backup" accept="application/json,.json" style="display:none;">
+</div>
+
+<div id="dialog"><div class="box"><div class="msg" id="dlg-msg"></div><div class="actions" id="dlg-actions"></div></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+// =========================================================
+//  ARCHIVIO (memoria del dispositivo)
+// =========================================================
+const PREFISSO = 'registro-abbonamenti::';
+const CHIAVE = PREFISSO + 'v2';
+const CREDITI_DEFAULT = {1:1, 3:3, 6:5, 12:10};
+
+let DB = { versione:2, clienti:[], pagamenti:[], spese:[],
+  imp:{ nome:'Registro Abbonamenti', preavviso:7, crediti:{...CREDITI_DEFAULT} } };
+
+let memoriaOk = true;
+function leggi(k){ try{ return localStorage.getItem(k); }catch(e){ memoriaOk=false; return null; } }
+function salva(){
+  try{ localStorage.setItem(CHIAVE, JSON.stringify(DB)); }
+  catch(e){ memoriaOk=false; avvisa('Attenzione: non riesco a salvare nella memoria del dispositivo. Esporta un backup.'); }
+}
+
+// ---- Conversione dai dati della versione precedente ----
+function daVersionePrecedente(o){
+  const consumi = {}; (o.consumi||[]).forEach(k=>{ consumi[k.id]=k; });
+  const imp = o.impostazioni || {};
+  const nuovo = { versione:2, clienti:[], pagamenti:[], spese:[],
+    imp:{ nome: imp.nomeAttivita || 'Registro Abbonamenti', preavviso: Number(imp.giorniPreavviso)||7, crediti:{...CREDITI_DEFAULT} } };
+  const cp = imp.creditiPerDurata || {};
+  [1,3,6,12].forEach(m=>{ const r=cp[m]; if(r!=null) nuovo.imp.crediti[m] = Number(typeof r==='object' ? r[1] : r) || CREDITI_DEFAULT[m]; });
+
+  (o.clienti||[]).forEach(c=>{
+    nuovo.clienti.push({
+      id:c.id, nome:c.nome||'', telefono:c.telefono||'', note:c.note||'',
+      portatoDa:c.referenteId||'', archiviato:!!c.sospeso,
+      creato:c.dataAttivazione||c.ancoraMese||null,
+      scadenzaIniziale: c.soloReferente ? null : (c.prossimoRinnovo||null)
+    });
+  });
+  (o.pagamenti||[]).forEach(p=>{
+    const premio = p.tipo === 'premio';
+    const k = consumi[p.consumoId];
+    const crediti = k ? Number(k.quantitaRichiesta ?? k.quantitaCoperta ?? 0) : 0;
+    const note = [];
+    if(p.tipo==='omaggio') note.push('Omaggio');
+    if(p.tipo==='prova') note.push('Prova gratuita');
+    if(Number(p.connessioni)===2) note.push('2 connessioni');
+    nuovo.pagamenti.push({
+      id:p.id, clienteId:p.clienteId, data:p.data,
+      inizio:p.periodoInizio||p.rinnovoPrima||p.data,
+      mesi: premio ? 0 : (Number(p.cicloMesi)||0),
+      regalo: premio ? (Number(p.cicloMesi)||0) : 0,
+      importo:Number(p.importo)||0, crediti, nota:note.join(' · ')
+    });
+  });
+  (o.lotti||[]).forEach(l=>{
+    nuovo.spese.push({ id:l.id, data:l.data, descrizione:`Acquisto ${l.quantita} crediti`, importo:Number(l.costo)||0, crediti:Number(l.quantita)||0 });
+  });
+  (o.provvigioni||[]).filter(p=>p.pagata).forEach(p=>{
+    nuovo.spese.push({ id:p.id, data:p.dataPagamento||p.data, descrizione:`Provvigione ${p.referenteNome||''}`.trim(), importo:Number(p.importo)||0, crediti:0 });
+  });
+  // Chi ha pagamenti usa la scadenza calcolata dai pagamenti.
+  nuovo.clienti.forEach(c=>{ if(nuovo.pagamenti.some(p=>p.clienteId===c.id)) c.scadenzaIniziale = null; });
+  return nuovo;
+}
+function leggiVecchiaVersione(){
+  const k = n => { const v = leggi(PREFISSO+n); try{ return v ? JSON.parse(v) : null; }catch(e){ return null; } };
+  const clienti = k('clienti-abbonamenti');
+  if(!clienti) return null;
+  return { clienti, pagamenti:k('storico-pagamenti')||[], lotti:k('crediti-lotti')||[], consumi:k('crediti-consumi')||[],
+           provvigioni:k('provvigioni-abbonamenti')||[], impostazioni:k('impostazioni-generali')||{} };
+}
+function carica(){
+  const raw = leggi(CHIAVE);
+  if(raw){ try{ DB = normalizza(JSON.parse(raw)); return; }catch(e){} }
+  const vecchio = leggiVecchiaVersione();
+  if(vecchio){ DB = daVersionePrecedente(vecchio); salva(); }
+}
+function normalizza(d){
+  d.clienti = d.clienti||[]; d.pagamenti = d.pagamenti||[]; d.spese = d.spese||[];
+  d.imp = Object.assign({ nome:'Registro Abbonamenti', preavviso:7, crediti:{...CREDITI_DEFAULT} }, d.imp||{});
+  d.versione = 2;
+  return d;
+}
+
+// =========================================================
+//  UTILITÀ
+// =========================================================
+const $ = id => document.getElementById(id);
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function isoLocale(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function oggi(){ return isoLocale(new Date()); }
+function parseD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addMonths(s, n){
+  const [y,m,d] = s.split('-').map(Number);
+  const tot = (m-1) + Number(n||0);
+  const ny = y + Math.floor(tot/12), nm = ((tot%12)+12)%12;
+  const ultimo = new Date(ny, nm+1, 0).getDate();
+  return isoLocale(new Date(ny, nm, Math.min(d, ultimo)));
+}
+function giorniTra(a, b){ return Math.round((parseD(b)-parseD(a))/86400000); }
+const MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+const MESI_LUNGHI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+function fmtD(s){ if(!s) return '–'; const [y,m,d]=s.split('-').map(Number); return `${d} ${MESI[m-1]} ${y}`; }
+function fmtBreve(s){ if(!s) return '–'; const [y,m,d]=s.split('-').map(Number); return y===new Date().getFullYear() ? `${d} ${MESI[m-1]}` : `${d} ${MESI[m-1]} ${y}`; }
+function euro(v){ v = Number(v)||0; const neg = v<0; v = Math.abs(v); return (neg?'-':'') + '€' + v.toLocaleString('it-IT',{minimumFractionDigits: Number.isInteger(v)?0:2, maximumFractionDigits:2}); }
+function num(v){ v = Number(v)||0; return v.toLocaleString('it-IT',{maximumFractionDigits:1}); }
+const plur = (n, s, p) => `${num(n)} ${Number(n)==1 ? s : p}`;
+const mesiTxt = n => plur(n,'mese','mesi');
+
+// =========================================================
+//  LOGICA
+// =========================================================
+const fine = p => addMonths(p.inizio, (Number(p.mesi)||0) + (Number(p.regalo)||0));
+const pagamentiDi = id => DB.pagamenti.filter(p=>p.clienteId===id).sort((a,b)=> a.inizio.localeCompare(b.inizio) || a.data.localeCompare(b.data));
+const cliente = id => DB.clienti.find(c=>c.id===id);
+
+function scadenza(c){
+  const pg = pagamentiDi(c.id);
+  if(!pg.length) return c.scadenzaIniziale || null;
+  return pg.map(fine).sort().pop();
+}
+function ultimoPagato(c){
+  const pg = DB.pagamenti.filter(p=>p.clienteId===c.id && Number(p.mesi)>0)
+    .sort((a,b)=> b.data.localeCompare(a.data) || b.inizio.localeCompare(a.inizio));
+  return pg[0] || null;
+}
+function stato(c){
+  if(c.archiviato) return {k:'arch', t:'Archiviato', cls:'b-none'};
+  const s = scadenza(c);
+  if(!s) return {k:'none', t:'Senza abbonamento', cls:'b-none'};
+  const g = giorniTra(oggi(), s);
+  if(g < 0) return {k:'bad', t:'Scaduto', cls:'b-bad', g};
+  if(g <= DB.imp.preavviso) return {k:'warn', t: g===0 ? 'Oggi' : (g===1 ? 'Domani' : `tra ${g} g`), cls:'b-warn', g};
+  return {k:'ok', t:'Attivo', cls:'b-ok', g};
+}
+// Premio referral: ogni cliente portato = 1 mese gratis a chi l'ha portato.
+function regali(c){
+  const portati = DB.clienti.filter(x=>x.portatoDa===c.id);
+  const dati = DB.pagamenti.filter(p=>p.clienteId===c.id).reduce((t,p)=>t+(Number(p.regalo)||0),0);
+  const ultimo = DB.pagamenti.filter(p=>p.clienteId===c.id && Number(p.regalo)>0).map(p=>p.data).sort().pop() || null;
+  const annullati = Number(c.regaliAnnullati)||0; // premi che hai deciso di non dare
+  return { portati, maturati: portati.length, dati, annullati, daDare: Math.max(0, portati.length - dati - annullati), ultimo };
+}
+function creditiProposti(mesi){
+  const m = Number(mesi)||0; if(m<=0) return 0;
+  const t = DB.imp.crediti, ds = [1,3,6,12];
+  if(t[m]!=null) return Number(t[m]);
+  if(m > 12) return Math.ceil(Number(t[12]) * m / 12);
+  let lo=1, hi=12; ds.forEach(d=>{ if(d<=m) lo=d; }); for(const d of ds){ if(d>=m){ hi=d; break; } }
+  return Math.ceil(Number(t[lo]) + (Number(t[hi])-Number(t[lo])) * (m-lo)/(hi-lo) - 1e-9);
+}
+function creditiRimasti(){
+  return DB.spese.reduce((t,s)=>t+(Number(s.crediti)||0),0) - DB.pagamenti.reduce((t,p)=>t+(Number(p.crediti)||0),0);
+}
+function costoMedioCredito(){
+  const acq = DB.spese.filter(s=>Number(s.crediti)>0);
+  const c = acq.reduce((t,s)=>t+Number(s.crediti),0);
+  return c ? acq.reduce((t,s)=>t+Number(s.importo),0)/c : 0;
+}
+// Se un pagamento cambia durata, i rinnovi che partivano dalla sua vecchia scadenza si spostano insieme.
+function spostaCatena(clienteId, vecchia, nuova, escludi){
+  if(vecchia === nuova) return;
+  DB.pagamenti.filter(p=>p.clienteId===clienteId && p.id!==escludi && p.inizio===vecchia).forEach(p=>{
+    const f = fine(p); p.inizio = nuova; spostaCatena(clienteId, f, fine(p), p.id);
+  });
+}
+function telWa(t){
+  let d = String(t||'').replace(/[^\d+]/g,'');
+  if(d.startsWith('+')) d = d.slice(1); else if(d.startsWith('00')) d = d.slice(2); else if(d.length===10 && d.startsWith('3')) d = '39'+d;
+  return d;
+}
+
+// =========================================================
+//  DIALOGHI
+// =========================================================
+function dialogo(msg, bottoni){
+  return new Promise(res=>{
+    $('dlg-msg').textContent = msg;
+    const a = $('dlg-actions'); a.innerHTML = '';
+    bottoni.forEach(b=>{ const el=document.createElement('button'); el.className='btn '+b.cls; el.textContent=b.t; el.onclick=()=>{ $('dialog').classList.remove('on'); res(b.v); }; a.appendChild(el); });
+    $('dialog').classList.add('on');
+  });
+}
+const chiedi = (m, ok='Conferma', danger=false) => dialogo(m, [{t:'Annulla',cls:'btn-ghost',v:false},{t:ok,cls:danger?'btn-danger':'btn-primary',v:true}]);
+const avvisa = m => dialogo(m, [{t:'OK',cls:'btn-primary',v:true}]);
+let toastT;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),1800); }
+
+// Fogli
+function apri(id){ document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open')); $(id).classList.add('open'); $('backdrop').classList.add('on'); $(id).scrollTop=0; }
+function chiudi(){ document.querySelectorAll('.sheet.open').forEach(s=>s.classList.remove('open')); $('backdrop').classList.remove('on'); }
+$('backdrop').onclick = chiudi;
+document.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>{ chiudi(); if(ritornoScheda){ const id=ritornoScheda; ritornoScheda=null; apriScheda(id); } });
+let ritornoScheda = null;
+
+// =========================================================
+//  VISTA CLIENTI
+// =========================================================
+let filtro = 'tutti';
+function renderClienti(){
+  $('app-title').textContent = DB.imp.nome;
+  const q = $('cerca').value.trim().toLowerCase();
+  const tutti = DB.clienti.map(c=>({c, st:stato(c), sc:scadenza(c), rg:regali(c)}));
+  const attivi = tutti.filter(x=>!x.c.archiviato);
+  const gruppi = {
+    tutti: attivi,
+    rinnovare: attivi.filter(x=>x.st.k==='bad'||x.st.k==='warn'),
+    regali: attivi.filter(x=>x.rg.daDare>0),
+    archiviati: tutti.filter(x=>x.c.archiviato)
+  };
+  const nomi = {tutti:'Tutti', rinnovare:'Da rinnovare', regali:'🎁 Regali', archiviati:'Archiviati'};
+  $('filtri').innerHTML = Object.keys(nomi).filter(k=>k==='tutti'||k==='rinnovare'||gruppi[k].length)
+    .map(k=>`<button class="chip ${filtro===k?'active':''}" data-f="${k}">${nomi[k]}<span class="n">${gruppi[k].length}</span></button>`).join('');
+  $('filtri').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ filtro=b.dataset.f; renderClienti(); });
+
+  let lista = (gruppi[filtro]||gruppi.tutti);
+  if(q) lista = (filtro==='archiviati'?gruppi.archiviati:tutti).filter(x=> x.c.nome.toLowerCase().includes(q) || (x.c.telefono||'').replace(/\s/g,'').includes(q.replace(/\s/g,'')));
+  const ordine = {bad:0, warn:1, ok:2, none:3, arch:4};
+  lista = lista.slice().sort((a,b)=> (ordine[a.st.k]-ordine[b.st.k]) || String(a.sc||'9').localeCompare(String(b.sc||'9')) || a.c.nome.localeCompare(b.c.nome,'it'));
+
+  if(!lista.length){
+    $('lista').innerHTML = `<div class="empty">${DB.clienti.length ? 'Nessun cliente qui.' : 'Nessun cliente ancora.<br>Tocca ＋ in basso per aggiungere il primo, oppure importa un backup dalle impostazioni ⚙︎.'}</div>`;
+    return;
+  }
+  $('lista').innerHTML = lista.map(({c,st,sc,rg})=>{
+    const u = ultimoPagato(c);
+    const parti = [];
+    if(sc) parti.push((st.k==='bad'?'Scaduto il ':'Scade il ') + fmtBreve(sc));
+    if(u) parti.push(`${euro(u.importo)} · ${mesiTxt(u.mesi)}`);
+    return `<div class="row" data-id="${c.id}">
+      <div class="row-main">
+        <div class="row-name">${esc(c.nome)}${rg.daDare>0?`<span class="gift-chip">🎁 ${mesiTxt(rg.daDare)}</span>`:''}</div>
+        <div class="row-sub">${parti.join(' · ') || 'Nessun pagamento'}</div>
+      </div>
+      <div class="row-right">
+        <span class="badge ${st.cls}">${st.t}</span>
+        ${c.archiviato?'':`<button class="btn btn-primary btn-sm" data-rinnova="${c.id}">Rinnova</button>`}
+      </div>
+    </div>`;
+  }).join('');
+  $('lista').querySelectorAll('.row').forEach(r=>r.onclick=e=>{
+    if(e.target.dataset.rinnova){ e.stopPropagation(); apriPagamento(e.target.dataset.rinnova); return; }
+    apriScheda(r.dataset.id);
+  });
+}
+$('cerca').addEventListener('input', renderClienti);
+
+// ---- Scheda cliente ----
+function apriScheda(id){
+  const c = cliente(id); if(!c) return;
+  const st = stato(c), sc = scadenza(c), rg = regali(c), u = ultimoPagato(c);
+  const pg = pagamentiDi(c.id).slice().reverse();
+  const totale = pg.reduce((t,p)=>t+Number(p.importo||0),0);
+  const portatoDa = c.portatoDa ? cliente(c.portatoDa) : null;
+  const primo = pg.length ? pg[pg.length-1].inizio : c.creato;
+  const wa = c.telefono ? telWa(c.telefono) : '';
+  const msg = (()=>{
+    const n = c.nome.split(' ')[0];
+    const extra = u ? ` (${mesiTxt(u.mesi)}, ${euro(u.importo)})` : '';
+    if(!sc) return `Ciao ${n}!`;
+    if(st.k==='bad') return `Ciao ${n}, ti ricordo che il tuo abbonamento è scaduto il ${fmtD(sc)}. Se vuoi rinnovarlo${extra} fammi sapere. Grazie!`;
+    return `Ciao ${n}, ti ricordo che il tuo abbonamento scade il ${fmtD(sc)}. Per rinnovarlo${extra} fammi sapere. Grazie!`;
+  })();
+
+  let regaloHtml = '';
+  if(rg.daDare > 0){
+    regaloHtml = `<div class="gift-box"><div class="t">🎁 Regalagli ${mesiTxt(rg.daDare)} gratis</div>
+      <div class="s">Ha portato ${plur(rg.maturati,'cliente','clienti')}: ${rg.portati.map(x=>esc(x.nome)).join(', ')}. Al prossimo rinnovo vengono aggiunti in automatico.</div>
+      <button class="btn btn-ghost btn-sm" id="sc-no-regalo" style="margin-top:10px;">Non darlo</button>${rg.annullati?` <span class="s" style="margin-left:6px;">${plur(rg.annullati,'premio non dato','premi non dati')} · <span class="link" id="sc-ripristina">ripristina</span></span>`:''}</div>`;
+  } else if(rg.maturati > 0){
+    regaloHtml = `<div class="gift-done">✓ <b>Mesi regalati: ${num(rg.dati)}</b>${rg.ultimo?` · ultimo il ${fmtD(rg.ultimo)}`:''} · ha portato ${plur(rg.maturati,'cliente','clienti')}${rg.annullati?` · ${plur(rg.annullati,'premio non dato','premi non dati')} <span class="link" id="sc-ripristina">ripristina</span>`:''}</div>`;
+  }
+
+  $('scheda-body').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+      <div><h2>${esc(c.nome)}</h2><div class="sub" style="margin:0;">${sc ? (st.k==='bad'?'Scaduto il ':'Scade il ')+fmtD(sc) : 'Nessun abbonamento in corso'}</div></div>
+      <span class="badge ${st.cls}">${st.t}</span>
+    </div>
+    ${regaloHtml}
+    ${c.archiviato?'':`<button class="btn btn-primary btn-block" id="sc-rinnova" style="margin-bottom:10px;">Rinnova</button>`}
+    ${wa?`<div class="contact"><a class="btn btn-ghost btn-sm" href="tel:${esc(c.telefono.replace(/\s/g,''))}">📞 Chiama</a><a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">💬 Promemoria WhatsApp</a></div>`:''}
+    <div class="info">
+      <div><div class="l">Ultimo pagamento</div><div class="v">${u ? `${euro(u.importo)} · ${mesiTxt(u.mesi)}` : '–'}</div></div>
+      <div><div class="l">Pagato il</div><div class="v">${u ? fmtD(u.data) : '–'}</div></div>
+      <div><div class="l">Cliente dal</div><div class="v">${fmtD(primo)}</div></div>
+      <div><div class="l">Totale pagato</div><div class="v">${euro(totale)}</div></div>
+      <div class="full"><div class="l">Portato da</div><div class="v">${portatoDa ? `<span class="link" data-vai="${portatoDa.id}">${esc(portatoDa.nome)}</span>` : '–'}</div></div>
+      ${rg.maturati?`<div class="full"><div class="l">Ha portato</div><div class="v">${rg.portati.map(x=>`<span class="link" data-vai="${x.id}">${esc(x.nome)}</span>`).join(', ')}</div></div>`:''}
+      ${c.telefono?`<div class="full"><div class="l">Telefono</div><div class="v">${esc(c.telefono)}</div></div>`:''}
+      ${c.note?`<div class="full"><div class="l">Note</div><div class="v" style="white-space:pre-wrap;font-weight:500;">${esc(c.note)}</div></div>`:''}
+    </div>
+    <div class="section-title">Storico pagamenti</div>
+    ${pg.length ? pg.map(p=>{
+      const durata = [Number(p.mesi)?mesiTxt(p.mesi):'', Number(p.regalo)?`🎁 ${mesiTxt(p.regalo)} regalat${Number(p.regalo)==1?'o':'i'}`:''].filter(Boolean).join(' + ');
+      return `<div class="pay"><div class="m"><div class="a">${euro(p.importo)} <span style="font-weight:500;color:var(--ink-soft);">· ${durata||'0 mesi'}</span></div>
+        <div class="s">Pagato il ${fmtD(p.data)} · copre ${fmtD(p.inizio)} → ${fmtD(fine(p))}${Number(p.crediti)?` · ${num(p.crediti)} cred.`:''}${p.nota?` · ${esc(p.nota)}`:''}</div></div>
+        <button data-mod="${p.id}" title="Modifica">✎</button><button data-del="${p.id}" title="Elimina">🗑</button></div>`;
+    }).join('') : '<div class="empty" style="padding:14px;">Nessun pagamento registrato.</div>'}
+    <div class="actions" style="margin-top:14px;">
+      <button class="btn btn-ghost" id="sc-modifica">Modifica dati</button>
+      <button class="btn btn-ghost" id="sc-archivia">${c.archiviato?'Riattiva':'Archivia'}</button>
+    </div>
+    <button class="btn btn-danger btn-block" id="sc-elimina" style="margin-top:8px;">Elimina cliente</button>
+  `;
+  const b = $('scheda-body');
+  b.querySelector('#sc-rinnova') && (b.querySelector('#sc-rinnova').onclick = ()=>{ ritornoScheda = c.id; apriPagamento(c.id); });
+  b.querySelector('#sc-no-regalo') && (b.querySelector('#sc-no-regalo').onclick = async ()=>{
+    if(!await chiedi(`Non regalare ${mesiTxt(rg.daDare)} a ${c.nome}?\n\nIl promemoria sparisce. Puoi ripristinarlo dalla scheda.`, 'Non darlo')) return;
+    c.regaliAnnullati = (Number(c.regaliAnnullati)||0) + rg.daDare; salva(); renderTutto(); apriScheda(c.id); toast('Premio annullato');
+  });
+  b.querySelector('#sc-ripristina') && (b.querySelector('#sc-ripristina').onclick = ()=>{
+    c.regaliAnnullati = 0; salva(); renderTutto(); apriScheda(c.id); toast('Premio ripristinato');
+  });
+  b.querySelector('#sc-modifica').onclick = ()=>{ ritornoScheda = c.id; apriFormCliente(c.id); };
+  b.querySelector('#sc-archivia').onclick = async ()=>{
+    if(!c.archiviato && !await chiedi(`Archiviare ${c.nome}?\n\nNon comparirà più nella lista principale (lo trovi in “Archiviati”). Lo storico resta.`, 'Archivia')) return;
+    c.archiviato = !c.archiviato; salva(); renderTutto(); apriScheda(c.id); toast(c.archiviato?'Archiviato':'Riattivato');
+  };
+  b.querySelector('#sc-elimina').onclick = async ()=>{
+    if(!await chiedi(`Eliminare definitivamente ${c.nome}?\n\nVerranno cancellati anche i suoi ${pg.length} pagamenti. Non si può annullare.`, 'Elimina', true)) return;
+    DB.pagamenti = DB.pagamenti.filter(p=>p.clienteId!==c.id);
+    DB.clienti.forEach(x=>{ if(x.portatoDa===c.id) x.portatoDa=''; });
+    DB.clienti = DB.clienti.filter(x=>x.id!==c.id);
+    salva(); chiudi(); renderTutto(); toast('Cliente eliminato');
+  };
+  b.querySelectorAll('[data-vai]').forEach(el=>el.onclick=()=>apriScheda(el.dataset.vai));
+  b.querySelectorAll('[data-mod]').forEach(el=>el.onclick=()=>{ ritornoScheda=c.id; apriPagamento(c.id, el.dataset.mod); });
+  b.querySelectorAll('[data-del]').forEach(el=>el.onclick=async ()=>{
+    const p = DB.pagamenti.find(x=>x.id===el.dataset.del); if(!p) return;
+    if(!await chiedi(`Eliminare il pagamento del ${fmtD(p.data)} (${euro(p.importo)})?\n\nLa scadenza verrà ricalcolata.`, 'Elimina', true)) return;
+    spostaCatena(c.id, fine(p), p.inizio, p.id);
+    DB.pagamenti = DB.pagamenti.filter(x=>x.id!==p.id);
+    salva(); renderTutto(); apriScheda(c.id); toast('Pagamento eliminato');
+  });
+  apri('sh-scheda');
+}
+
+// ---- Form cliente ----
+let clienteInModifica = null;
+let creditiClToccati = false;
+function opzioniPortato(){
+  const sel = $('cl-portato'), q = $('cl-portato-cerca').value.trim().toLowerCase(), cur = sel.value;
+  const lista = DB.clienti.filter(c=>c.id!==clienteInModifica && (!q || c.nome.toLowerCase().includes(q) || c.id===cur))
+    .sort((a,b)=>a.nome.localeCompare(b.nome,'it'));
+  sel.innerHTML = '<option value="">Nessuno</option>' + lista.map(c=>`<option value="${c.id}">${esc(c.nome)}${c.telefono?' · '+esc(c.telefono):''}</option>`).join('');
+  sel.value = cur;
+  if(q && !cur){ const m = lista.filter(c=>c.nome.toLowerCase().includes(q)); if(m.length===1) sel.value = m[0].id; }
+}
+$('cl-portato-cerca').addEventListener('input', opzioniPortato);
+function apriFormCliente(id){
+  clienteInModifica = id || null;
+  const c = id ? cliente(id) : null;
+  $('cl-titolo').textContent = c ? 'Modifica cliente' : 'Nuovo cliente';
+  $('cl-sub').textContent = c ? 'Durata e importi si cambiano dallo storico pagamenti.' : 'Solo il nome è obbligatorio.';
+  $('cl-nome').value = c ? c.nome : '';
+  $('cl-tel').value = c ? c.telefono : '';
+  $('cl-note').value = c ? c.note : '';
+  $('cl-portato-cerca').value = '';
+  $('cl-portato').innerHTML = ''; opzioniPortato(); $('cl-portato').value = c ? (c.portatoDa||'') : '';
+  $('cl-primo-wrap').style.display = c ? 'none' : '';
+  $('cl-data').value = oggi(); $('cl-mesi').value = 3; $('cl-importo').value = '';
+  creditiClToccati = false; $('cl-crediti').value = creditiProposti(3);
+  hintCliente();
+  apri('sh-cliente');
+  if(!c) setTimeout(()=>$('cl-nome').focus(), 250);
+}
+function hintCliente(){
+  const m = Number($('cl-mesi').value)||0;
+  if(!creditiClToccati) $('cl-crediti').value = creditiProposti(m);
+  $('cl-hint').textContent = m>0 ? `Scadenza: ${fmtD(addMonths($('cl-data').value||oggi(), m))}. Lascia 0 mesi se non vuoi registrare un pagamento ora.` : 'Nessun pagamento verrà registrato ora.';
+}
+['cl-mesi','cl-data'].forEach(i=>$(i).addEventListener('input', hintCliente));
+$('cl-crediti').addEventListener('input', ()=>{ creditiClToccati = true; });
+$('cl-salva').onclick = async ()=>{
+  const nome = $('cl-nome').value.trim();
+  if(!nome){ await avvisa('Scrivi il nome del cliente.'); return; }
+  const doppio = DB.clienti.find(x=>x.id!==clienteInModifica && x.nome.trim().toLowerCase()===nome.toLowerCase());
+  if(doppio && !await chiedi(`Esiste già un cliente chiamato “${doppio.nome}”. Salvare comunque?`, 'Salva')) return;
+  let id = clienteInModifica;
+  if(id){
+    const c = cliente(id);
+    Object.assign(c, { nome, telefono:$('cl-tel').value.trim(), note:$('cl-note').value.trim(), portatoDa:$('cl-portato').value });
+  } else {
+    id = uid('c');
+    const data = $('cl-data').value || oggi();
+    DB.clienti.push({ id, nome, telefono:$('cl-tel').value.trim(), note:$('cl-note').value.trim(), portatoDa:$('cl-portato').value, archiviato:false, creato:data, scadenzaIniziale:null });
+    const mesi = Math.max(0, Math.round(Number($('cl-mesi').value)||0));
+    if(mesi>0) DB.pagamenti.push({ id:uid('p'), clienteId:id, data, inizio:data, mesi, regalo:0, importo:Number($('cl-importo').value)||0, crediti:Number($('cl-crediti').value)||0, nota:'' });
+  }
+  salva(); renderTutto();
+  const nuovoPortatoDa = $('cl-portato').value;
+  ritornoScheda = null; chiudi(); apriScheda(id);
+  toast(clienteInModifica ? 'Modifiche salvate' : 'Cliente aggiunto');
+  if(!clienteInModifica && nuovoPortatoDa){ const r = cliente(nuovoPortatoDa); if(r) setTimeout(()=>toast(`🎁 ${r.nome}: 1 mese da regalare`), 1900); }
+};
+
+// ---- Form pagamento (rinnovo o modifica) ----
+let pagCliente = null, pagModifica = null, creditiPgToccati = false;
+function apriPagamento(clienteId, pagamentoId){
+  const c = cliente(clienteId); if(!c) return;
+  pagCliente = c.id; pagModifica = pagamentoId || null;
+  const p = pagamentoId ? DB.pagamenti.find(x=>x.id===pagamentoId) : null;
+  const u = ultimoPagato(c), sc = scadenza(c), rg = regali(c);
+  $('pg-titolo').textContent = p ? 'Modifica pagamento' : `Rinnova · ${c.nome}`;
+  $('pg-sub').innerHTML = p ? esc(c.nome) : (u ? `L'ultima volta: <b>${euro(u.importo)}</b> per <b>${mesiTxt(u.mesi)}</b> (${fmtD(u.data)})` : 'Primo pagamento di questo cliente.');
+  $('pg-mesi').value = p ? p.mesi : (u ? u.mesi : 3);
+  $('pg-importo').value = p ? p.importo : (u ? u.importo : '');
+  $('pg-data').value = p ? p.data : oggi();
+  $('pg-inizio').value = p ? p.inizio : (sc && sc >= oggi() ? sc : oggi());
+  $('pg-nota').value = p ? (p.nota||'') : '';
+  // Mesi regalati: in un rinnovo si propongono quelli maturati; in modifica si mostrano quelli registrati.
+  const regaloIniziale = p ? Number(p.regalo)||0 : rg.daDare;
+  if(regaloIniziale > 0 || (p && rg.maturati>0)){
+    $('pg-regalo').innerHTML = `<div class="gift-box">
+      ${p ? '<div class="t">🎁 Mesi regalati in questo pagamento</div>' : `<div class="t">🎁 Regalagli ${mesiTxt(rg.daDare)} gratis</div><div class="s">Ha portato ${plur(rg.maturati,'cliente','clienti')}. Vengono aggiunti alla durata.</div>`}
+      <label><input type="checkbox" id="pg-regalo-on" ${regaloIniziale>0?'checked':''}> Aggiungi <input type="number" id="pg-regalo-n" min="0" step="1" value="${regaloIniziale||rg.daDare||1}"> mesi regalati</label></div>`;
+    $('pg-regalo-on').onchange = hintPagamento; $('pg-regalo-n').oninput = hintPagamento;
+  } else $('pg-regalo').innerHTML = '';
+  creditiPgToccati = !!p; $('pg-crediti').value = p ? p.crediti : 0;
+  $('pg-salva').textContent = p ? 'Salva modifiche' : 'Conferma rinnovo';
+  hintPagamento();
+  apri('sh-pag');
+}
+function regaloForm(){ const on = $('pg-regalo-on'); return on && on.checked ? Math.max(0, Math.round(Number($('pg-regalo-n').value)||0)) : 0; }
+function hintPagamento(){
+  const mesi = Math.max(0, Math.round(Number($('pg-mesi').value)||0)), reg = regaloForm();
+  if(!creditiPgToccati) $('pg-crediti').value = creditiProposti(mesi + reg);
+  const inizio = $('pg-inizio').value || oggi();
+  const tot = mesi + reg;
+  const h = $('pg-hint');
+  const p = pagModifica ? DB.pagamenti.find(x=>x.id===pagModifica) : null;
+  const disp = creditiRimasti() + (p ? Number(p.crediti)||0 : 0);
+  const cred = Number($('pg-crediti').value)||0;
+  let t = tot>0 ? `Nuova scadenza: <b>${fmtD(addMonths(inizio, tot))}</b>${reg?` (${mesiTxt(mesi)} pagati + ${mesiTxt(reg)} regalat${reg==1?"o":"i"})`:''}.` : 'Scrivi quanti mesi.';
+  if(cred > disp) t += `<br>⚠︎ Crediti rimasti: ${num(disp)}. Ricordati di registrare un acquisto di crediti.`;
+  h.innerHTML = t; h.className = 'hint' + (cred>disp ? ' warn' : '');
+}
+['pg-mesi','pg-inizio'].forEach(i=>$(i).addEventListener('input', hintPagamento));
+$('pg-crediti').addEventListener('input', ()=>{ creditiPgToccati = true; hintPagamento(); });
+$('pg-salva').onclick = async ()=>{
+  const c = cliente(pagCliente); if(!c) return;
+  const mesi = Math.max(0, Math.round(Number($('pg-mesi').value)||0)), regalo = regaloForm();
+  if(mesi + regalo <= 0){ await avvisa('Scrivi almeno 1 mese.'); return; }
+  const dati = { data:$('pg-data').value||oggi(), inizio:$('pg-inizio').value||oggi(), mesi, regalo,
+    importo:Number($('pg-importo').value)||0, crediti:Number($('pg-crediti').value)||0, nota:$('pg-nota').value.trim() };
+  if(pagModifica){
+    const p = DB.pagamenti.find(x=>x.id===pagModifica);
+    const vecchia = fine(p);
+    Object.assign(p, dati);
+    spostaCatena(c.id, vecchia, fine(p), p.id);
+    toast('Pagamento aggiornato');
+  } else {
+    DB.pagamenti.push({ id:uid('p'), clienteId:c.id, ...dati });
+    toast(regalo ? `Rinnovato con ${mesiTxt(regalo)} regalati 🎁` : 'Rinnovo registrato');
+  }
+  salva(); renderTutto();
+  const tornare = ritornoScheda; ritornoScheda = null; chiudi();
+  if(tornare) apriScheda(tornare);
+};
+
+// =========================================================
+//  VISTA CONTI
+// =========================================================
+let periodo = 'mese';
+function intervallo(k){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  if(k==='mese') return [isoLocale(new Date(y,m,1)), isoLocale(new Date(y,m+1,0))];
+  if(k==='prec') return [isoLocale(new Date(y,m-1,1)), isoLocale(new Date(y,m,0))];
+  if(k==='anno') return [`${y}-01-01`, `${y}-12-31`];
+  return ['0000-01-01','9999-12-31'];
+}
+function renderConti(){
+  const nomi = {mese:'Questo mese', prec:'Mese scorso', anno:"Quest'anno", tutto:'Sempre'};
+  $('periodi').innerHTML = Object.keys(nomi).map(k=>`<button class="chip ${periodo===k?'active':''}" data-p="${k}">${nomi[k]}</button>`).join('');
+  $('periodi').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ periodo=b.dataset.p; renderConti(); });
+  const [da,a] = intervallo(periodo);
+  const dentro = s => s>=da && s<=a;
+  const inc = DB.pagamenti.filter(p=>dentro(p.data)).reduce((t,p)=>t+Number(p.importo||0),0);
+  const spe = DB.spese.filter(s=>dentro(s.data)).reduce((t,s)=>t+Number(s.importo||0),0);
+  const gua = inc - spe;
+  $('k-incassato').textContent = euro(inc);
+  $('k-speso').textContent = euro(spe);
+  $('k-guadagno').textContent = euro(gua);
+  $('k-guadagno').className = 'v ' + (gua>=0?'pos':'neg');
+
+  // Situazione attuale
+  const rim = creditiRimasti(), cm = costoMedioCredito();
+  const credUsati = DB.pagamenti.filter(p=>dentro(p.data)).reduce((t,p)=>t+Number(p.crediti||0),0);
+  const attivi = DB.clienti.filter(c=>!c.archiviato);
+  const fra30 = isoLocale(new Date(Date.now()+30*86400000));
+  const inArrivo = attivi.map(c=>({c, s:scadenza(c), u:ultimoPagato(c)})).filter(x=>x.s && x.s>=oggi() && x.s<=fra30);
+  const atteso = inArrivo.reduce((t,x)=>t+(x.u?Number(x.u.importo):0),0);
+  const conAbb = attivi.filter(c=>{ const k=stato(c).k; return k==='ok'||k==='warn'; }).length;
+  $('card-situazione').innerHTML = `<h3>Situazione</h3>
+    <div class="stat-row"><span>Clienti con abbonamento attivo</span><b>${conAbb}</b></div>
+    <div class="stat-row"><span>Rinnovi nei prossimi 30 giorni</span><b>${inArrivo.length} · ≈ ${euro(atteso)}</b></div>
+    <div class="stat-row"><span>Crediti rimasti</span><b class="${rim<0?'neg':''}">${num(rim)}</b></div>
+    ${cm?`<div class="stat-row"><span>Costo medio di un credito</span><b>${euro(Math.round(cm*100)/100)}</b></div>`:''}
+    <div class="stat-row"><span>Crediti usati nel periodo</span><b>${num(credUsati)}${cm?` · ≈ ${euro(Math.round(credUsati*cm*100)/100)}`:''}</b></div>`;
+
+  // Mese per mese (ultimi 12)
+  const righe = [];
+  const d = new Date();
+  for(let i=0;i<12;i++){
+    const y = new Date(d.getFullYear(), d.getMonth()-i, 1);
+    const k = `${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,'0')}`;
+    const ii = DB.pagamenti.filter(p=>p.data.startsWith(k)).reduce((t,p)=>t+Number(p.importo||0),0);
+    const ss = DB.spese.filter(s=>s.data.startsWith(k)).reduce((t,s)=>t+Number(s.importo||0),0);
+    if(ii||ss||i===0) righe.push({n:`${MESI_LUNGHI[y.getMonth()]} ${y.getFullYear()}`, ii, ss, g:ii-ss});
+  }
+  $('tabella-mesi').innerHTML = `<table class="months"><tr><th>Mese</th><th>Incassato</th><th>Speso</th><th>Guadagno</th></tr>
+    ${righe.map(r=>`<tr><td>${r.n}</td><td>${euro(r.ii)}</td><td>${euro(r.ss)}</td><td class="${r.g>=0?'pos':'neg'}"><b>${euro(r.g)}</b></td></tr>`).join('')}</table>`;
+
+  // Spese
+  const sp = DB.spese.slice().sort((x,y)=>y.data.localeCompare(x.data));
+  $('lista-spese').innerHTML = sp.length ? sp.map(s=>`<div class="line-item" data-sp="${s.id}" style="cursor:pointer;">
+      <div><div>${esc(s.descrizione||'Spesa')}</div><div class="s">${fmtD(s.data)}${Number(s.crediti)?` · ${num(s.crediti)} crediti`:''}</div></div>
+      <b>${euro(s.importo)}</b></div>`).join('') : '<div class="s" style="color:var(--muted);font-size:0.88rem;">Nessuna spesa registrata. Aggiungi qui gli acquisti di crediti.</div>';
+  $('lista-spese').querySelectorAll('[data-sp]').forEach(el=>el.onclick=()=>apriSpesa(el.dataset.sp));
+}
+
+// ---- Form spesa ----
+let spesaModifica = null;
+function apriSpesa(id){
+  spesaModifica = id || null;
+  const s = id ? DB.spese.find(x=>x.id===id) : null;
+  $('sp-titolo').textContent = s ? 'Modifica spesa' : 'Nuova spesa';
+  $('sp-desc').value = s ? s.descrizione : 'Acquisto crediti';
+  $('sp-data').value = s ? s.data : oggi();
+  $('sp-importo').value = s ? s.importo : '';
+  $('sp-crediti').value = s ? (s.crediti||'') : '';
+  $('sp-elimina').style.display = s ? '' : 'none';
+  apri('sh-spesa');
+}
+$('btn-nuova-spesa').onclick = ()=>apriSpesa();
+$('sp-salva').onclick = async ()=>{
+  const importo = Number($('sp-importo').value)||0;
+  if(importo<=0){ await avvisa("Scrivi l'importo della spesa."); return; }
+  const dati = { descrizione:$('sp-desc').value.trim()||'Spesa', data:$('sp-data').value||oggi(), importo, crediti:Number($('sp-crediti').value)||0 };
+  if(spesaModifica) Object.assign(DB.spese.find(x=>x.id===spesaModifica), dati);
+  else DB.spese.push({ id:uid('s'), ...dati });
+  salva(); chiudi(); renderTutto(); toast('Spesa salvata');
+};
+$('sp-elimina').onclick = async ()=>{
+  if(!await chiedi('Eliminare questa spesa?', 'Elimina', true)) return;
+  DB.spese = DB.spese.filter(x=>x.id!==spesaModifica); salva(); chiudi(); renderTutto(); toast('Spesa eliminata');
+};
+
+// =========================================================
+//  IMPOSTAZIONI E BACKUP
+// =========================================================
+$('btn-impostazioni').onclick = ()=>{
+  $('im-nome').value = DB.imp.nome; $('im-preavviso').value = DB.imp.preavviso;
+  [1,3,6,12].forEach(m=>$('im-c'+m).value = DB.imp.crediti[m]);
+  apri('sh-imp');
+};
+$('im-salva').onclick = ()=>{
+  DB.imp.nome = $('im-nome').value.trim() || 'Registro Abbonamenti';
+  DB.imp.preavviso = Math.max(1, Number($('im-preavviso').value)||7);
+  [1,3,6,12].forEach(m=>{ const v = Number($('im-c'+m).value); DB.imp.crediti[m] = isNaN(v) ? CREDITI_DEFAULT[m] : v; });
+  salva(); chiudi(); renderTutto(); toast('Impostazioni salvate');
+};
+$('btn-esporta').onclick = ()=>{
+  const blob = new Blob([JSON.stringify({ app:'registro-abbonamenti', esportatoIl:new Date().toISOString(), ...DB }, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup-abbonamenti-${oggi()}.json`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  toast('Backup scaricato');
+};
+$('btn-importa').onclick = ()=>$('file-backup').click();
+$('file-backup').onchange = async e=>{
+  const f = e.target.files && e.target.files[0]; e.target.value=''; if(!f) return;
+  let d; try{ d = JSON.parse(await f.text()); }catch(err){ await avvisa('Il file non è un backup valido.'); return; }
+  if(!d || !Array.isArray(d.clienti)){ await avvisa('Il file non sembra un backup di questo registro.'); return; }
+  const nuovo = d.versione===2 ? normalizza(d) : daVersionePrecedente(d);
+  delete nuovo.app; delete nuovo.esportatoIl;
+  const quando = d.esportatoIl ? fmtD(String(d.esportatoIl).slice(0,10)) : 'data sconosciuta';
+  if(!await chiedi(`Importare il backup del ${quando}?\n\n• ${plur(nuovo.clienti.length,'cliente','clienti')}\n• ${plur(nuovo.pagamenti.length,'pagamento','pagamenti')}\n• ${plur(nuovo.spese.length,'spesa','spese')}\n\nI dati attuali su questo dispositivo verranno sostituiti.`, 'Importa')) return;
+  DB = nuovo; salva(); chiudi(); renderTutto(); toast('Backup importato');
+};
+
+// =========================================================
+//  AVVIO
+// =========================================================
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+t.dataset.view));
+  $('btn-nuovo').style.display = t.dataset.view==='clienti' ? '' : 'none';
+  window.scrollTo(0,0);
+  renderTutto();
+});
+$('btn-nuovo').onclick = ()=>{ ritornoScheda = null; apriFormCliente(); };
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') chiudi(); });
+function renderTutto(){ renderClienti(); renderConti(); }
+
+carica();
+renderTutto();
+if(!memoriaOk) avvisa('Questo browser non permette di salvare i dati: le modifiche andranno perse alla chiusura.');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
